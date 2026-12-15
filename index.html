@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TechImport Radar — Inteligencia de Importación & Fábricas OEM/ODM</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    body { font-family: 'Inter', sans-serif; background-color: #0b1120; color: #f8fafc; }
+    .glass-card { background: rgba(30, 41, 59, 0.78); backdrop-filter: blur(12px); border: 1px solid rgba(148, 163, 184, 0.14); }
+    .scrollbar-hide::-webkit-scrollbar { display: none; }
+    .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+    .product-img-overlay { background: linear-gradient(180deg, rgba(15,23,42,0.05) 0%, rgba(15,23,42,0.92) 100%); }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-40 bg-slate-900/95 backdrop-blur border-b border-slate-800 px-4 py-3">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center shadow-lg shadow-cyan-500/20">
+          <i class="fa-solid fa-satellite-dish text-white text-lg"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-lg font-extrabold tracking-tight text-white">TechImport <span class="text-cyan-400">Radar</span></h1>
+            <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">Multi-Tech B2B</span>
+          </div>
+          <p class="text-xs text-slate-400" id="lastUpdatedText">Última sincronización: Hoy • Catálogo Verificado Shenzhen / Guangzhou</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="fetchDailyRadar()" id="btnRefreshRadar" class="flex items-center gap-2 px-3.5 py-2 rounded-lg bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white text-xs font-bold shadow-lg shadow-cyan-500/20 transition cursor-pointer">
+          <i class="fa-solid fa-rotate" id="refreshIcon"></i>
+          <span>Actualizar Radar Hoy</span>
+        </button>
+
+        <button onclick="openProductModal()" class="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold transition cursor-pointer">
+          <i class="fa-solid fa-plus text-cyan-400"></i>
+          <span class="hidden sm:inline">Producto</span>
+        </button>
+
+        <button onclick="openFactoryModal()" class="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold transition cursor-pointer">
+          <i class="fa-solid fa-industry text-emerald-400"></i>
+          <span class="hidden sm:inline">Fábrica</span>
+        </button>
+
+        <button onclick="exportBackup()" title="Exportar respaldo JSON" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-xs transition cursor-pointer">
+          <i class="fa-solid fa-download"></i>
+        </button>
+        <label title="Importar respaldo JSON" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-xs transition cursor-pointer">
+          <i class="fa-solid fa-upload"></i>
+          <input type="file" accept=".json" onchange="importBackup(event)" class="hidden" />
+        </label>
+      </div>
+    </div>
+  </header>
+
+  <!-- Vertical Selector Bar -->
+  <div class="bg-slate-900/70 border-b border-slate-800/80 px-4 py-2.5">
+    <div class="max-w-7xl mx-auto flex items-center gap-2 overflow-x-auto scrollbar-hide" id="verticalTabs"></div>
+  </div>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 space-y-6">
+
+    <!-- Executive KPI & Market Alert Banner -->
+    <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
+      <div class="glass-card rounded-2xl p-4 flex items-center gap-3.5">
+        <div class="w-11 h-11 rounded-xl bg-cyan-500/15 text-cyan-400 flex items-center justify-center text-lg">
+          <i class="fa-solid fa-fire-flame-curved"></i>
+        </div>
+        <div>
+          <p class="text-xs text-slate-400 font-medium">Tendencias Activas</p>
+          <p class="text-2xl font-extrabold text-white" id="kpiTrends">0</p>
+        </div>
+      </div>
+
+      <div class="glass-card rounded-2xl p-4 flex items-center gap-3.5">
+        <div class="w-11 h-11 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center text-lg">
+          <i class="fa-solid fa-building-shield"></i>
+        </div>
+        <div>
+          <p class="text-xs text-slate-400 font-medium">Fábricas Verificadas</p>
+          <p class="text-2xl font-extrabold text-white" id="kpiFactories">0</p>
+        </div>
+      </div>
+
+      <div class="glass-card rounded-2xl p-4 flex items-center gap-3.5">
+        <div class="w-11 h-11 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center text-lg">
+          <i class="fa-solid fa-file-invoice-dollar"></i>
+        </div>
+        <div>
+          <p class="text-xs text-slate-400 font-medium">Cotización RFQ Actual</p>
+          <p class="text-2xl font-extrabold text-amber-400" id="kpiRfqTotal">$0.00</p>
+        </div>
+      </div>
+
+      <div class="glass-card rounded-2xl p-4 flex flex-col justify-center border-l-4 border-l-cyan-500">
+        <div class="flex items-center gap-1.5 text-xs font-bold text-cyan-400 mb-1">
+          <i class="fa-solid fa-circle-info"></i>
+          <span>Nota Logística & Aduana (Ecuador)</span>
+        </div>
+        <p class="text-[11px] text-slate-300 leading-relaxed" id="logisticsBannerText">
+          Especificar siempre <strong>US Plug (110V-240V)</strong>. Equipos con módulo celular/4G o Wi-Fi requieren revisión de homologación ARCOTEL; baterías de litio consolidar vía marítima LCL a Guayaquil.
+        </p>
+      </div>
+    </div>
+
+    <!-- Navigation Sub-tabs -->
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
+      <div class="flex items-center gap-2">
+        <button onclick="switchView('trends')" id="tabBtn-trends" class="px-4 py-2 rounded-xl text-xs font-bold bg-cyan-500 text-slate-950 transition cursor-pointer">
+          <i class="fa-solid fa-bolt mr-1.5"></i>Productos en Tendencia
+        </button>
+        <button onclick="switchView('factories')" id="tabBtn-factories" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition cursor-pointer">
+          <i class="fa-solid fa-industry mr-1.5"></i>Directorio de Fábricas
+        </button>
+        <button onclick="switchView('rfq')" id="tabBtn-rfq" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition cursor-pointer">
+          <i class="fa-solid fa-cart-flatbed mr-1.5"></i>Cotizador Fábrica (RFQ) <span id="rfqBadge" class="ml-1 px-1.5 py-0.5 rounded-full bg-amber-500 text-slate-950 text-[10px]">0</span>
+        </button>
+      </div>
+
+      <div class="relative w-full sm:w-72">
+        <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+        <input type="text" id="searchInput" oninput="renderCurrentView()" placeholder="Buscar producto, chip, fábrica..." class="w-full pl-8 pr-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-cyan-500" />
+      </div>
+    </div>
+
+    <!-- VIEW 1: PRODUCTS IN TREND -->
+    <section id="view-trends" class="space-y-4">
+      <div id="productsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- VIEW 2: FACTORIES DIRECTORY -->
+    <section id="view-factories" class="hidden space-y-4">
+      <div id="factoriesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- VIEW 3: RFQ BUILDER -->
+    <section id="view-rfq" class="hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-2 glass-card rounded-2xl p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+            <h2 class="text-sm font-bold text-white flex items-center gap-2">
+              <i class="fa-solid fa-boxes-stacked text-amber-400"></i>
+              <span>Artículos Seleccionados para Cotizar</span>
+            </h2>
+            <button onclick="clearRfq()" class="text-xs text-rose-400 hover:text-rose-300 font-semibold cursor-pointer">Vaciar Lista</button>
+          </div>
+          <div id="rfqItemsList" class="space-y-3"></div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-5 space-y-4 h-fit">
+          <h3 class="text-sm font-bold text-white flex items-center gap-2">
+            <i class="fa-brands fa-whatsapp text-emerald-400 text-base"></i>
+            <span>Generador de RFQ en Inglés</span>
+          </h3>
+
+          <div class="space-y-3 text-xs">
+            <div>
+              <label class="block text-slate-400 mb-1">Puerto / Ciudad Destino</label>
+              <select id="rfqDestination" onchange="generateRfqText()" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-white">
+                <option value="Guayaquil / Cuenca, Ecuador (CIF / FOB Shenzhen)">Guayaquil / Cuenca, Ecuador</option>
+                <option value="Quito, Ecuador (Air Cargo / Courier)">Quito, Ecuador (Aéreo)</option>
+                <option value="Callao, Perú">Callao, Perú</option>
+                <option value="Buenaventura, Colombia">Buenaventura, Colombia</option>
+                <option value="Miami Freight Forwarder (USA)">Miami Casillero / Forwarder</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">Estándar Eléctrico & Certificaciones</label>
+              <select id="rfqPlugSpec" onchange="generateRfqText()" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-white">
+                <option value="US Plug (110V-240V, 60Hz) + CE/FCC/RoHS">US Plug (110V-240V) + CE/FCC/RoHS</option>
+                <option value="OEM Custom Logo Packaging + US Plug 110V">Marca Propia (OEM Logo) + US Plug</option>
+                <option value="Mixed Trial Order (Neutral Factory Packaging)">Pedido Mixto Prueba (Empaque Fábrica)</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Mensaje Listo para Enviar al Ejecutivo Chino:</label>
+            <textarea id="rfqMessageBox" rows="9" class="w-full rounded-xl bg-slate-950 border border-slate-800 p-3 text-[11px] font-mono text-slate-200 focus:outline-none focus:border-cyan-500"></textarea>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="copyRfqMessage()" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer">
+              <i class="fa-regular fa-copy"></i>
+              <span>Copiar Texto</span>
+            </button>
+            <a id="whatsappShareBtn" href="#" target="_blank" class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition">
+              <i class="fa-brands fa-whatsapp text-sm"></i>
+              <span>Abrir WhatsApp</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- PRODUCT DETAIL / SPECS MODAL -->
+  <div id="specsModal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card border border-slate-700 rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl">
+      <div class="relative h-56 w-full bg-slate-900 overflow-hidden">
+        <img id="modalProdImg" src="" alt="Producto" class="w-full h-full object-cover" />
+        <div class="absolute inset-0 product-img-overlay"></div>
+        <button onclick="closeSpecsModal()" class="absolute top-3 right-3 w-9 h-9 rounded-full bg-slate-900/80 hover:bg-slate-800 text-white flex items-center justify-center border border-slate-700 cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+        <div class="absolute bottom-4 left-5 right-5">
+          <span id="modalProdVertical" class="text-[10px] font-bold uppercase px-2.5 py-1 rounded-full bg-cyan-500 text-slate-950"></span>
+          <h3 id="modalProdTitle" class="text-xl font-extrabold text-white mt-1.5"></h3>
+        </div>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <div class="grid grid-cols-3 gap-3 text-center">
+          <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-2.5">
+            <p class="text-[10px] text-slate-400 uppercase">Precio FOB Est.</p>
+            <p id="modalProdFob" class="text-base font-extrabold text-emerald-400"></p>
+          </div>
+          <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-2.5">
+            <p class="text-[10px] text-slate-400 uppercase">MOQ Fábrica</p>
+            <p id="modalProdMoq" class="text-base font-extrabold text-white"></p>
+          </div>
+          <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-2.5">
+            <p class="text-[10px] text-slate-400 uppercase">Margen Sugerido</p>
+            <p id="modalProdMargin" class="text-base font-extrabold text-cyan-400"></p>
+          </div>
+        </div>
+
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Por qué es tendencia & Oportunidad Comercial</h4>
+          <p id="modalProdDesc" class="text-xs text-slate-200 leading-relaxed"></p>
+        </div>
+
+        <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-3.5">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-cyan-400 mb-2 flex items-center gap-1.5">
+            <i class="fa-solid fa-microchip"></i>
+            <span>Especificaciones Técnicas & Certificaciones</span>
+          </h4>
+          <ul id="modalProdSpecsList" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-slate-300"></ul>
+        </div>
+
+        <div class="border-t border-slate-800 pt-4 space-y-2.5">
+          <p class="text-xs text-slate-400">Fábrica Recomendada: <strong id="modalProdFactoryName" class="text-white"></strong></p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <a id="modalLinkFactory" href="#" target="_blank" class="py-2.5 px-3 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition">
+              <i class="fa-solid fa-globe"></i>
+              <span>Web Oficial Fábrica</span>
+            </a>
+            <a id="modalLinkAlibaba" href="#" target="_blank" class="py-2.5 px-3 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition">
+              <i class="fa-solid fa-store"></i>
+              <span>Buscar en Alibaba</span>
+            </a>
+            <button id="modalAddRfqBtn" class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer">
+              <i class="fa-solid fa-plus"></i>
+              <span>Añadir a Cotización</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADD PRODUCT MODAL -->
+  <div id="addProductModal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card border border-slate-700 rounded-2xl max-w-lg w-full p-5 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h3 class="text-sm font-bold text-white">Agregar Producto en Tendencia</h3>
+        <button onclick="closeProductModal()" class="text-slate-400 hover:text-white cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form onsubmit="saveNewProduct(event)" class="space-y-3 text-xs">
+        <div>
+          <label class="block text-slate-400 mb-1">Nombre del Producto</label>
+          <input required id="npName" type="text" placeholder="Ej. Power Bank Qi2 10000mAh Ultra Slim" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-white" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-slate-400 mb-1">Vertical Tecnológica</label>
+            <select id="npVertical" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-white">
+              <option value="mobile">Celulares & Carga</option>
+              <option value="smarthome">Smart Home & IoT</option>
+              <option value="electronics">Electrónica & Makers</option>
+              <option value="gaming">Gaming & PC</option>
+              <option value="gadgets">Gadgets & Audio</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Precio FOB (USD)</label>
+            <input required id="npFob" type="number" step="0.01" placeholder="8.50" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-white" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-slate-400 mb-1">MOQ (Unidades)</label>
+            <input required id="npMoq" type="number" value="50" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-white" />
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Fábrica Sugerida</label>
+            <input required id="npFactory" type="text" placeholder="Ej. Shenzhen Mcdodo" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-white" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-slate-400 mb-1">Link Oficial Fábrica o Alibaba</label>
+          <input id="npUrl" type="url" placeholder="https://..." class="w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-white" />
+        </div>
+        <div>
+          <label class="block text-slate-400 mb-1">URL de Imagen (Opcional)</label>
+          <input id="npImg" type="url" placeholder="https://... (dejar vacío para imagen automática)" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-white" />
+        </div>
+        <div>
+          <label class="block text-slate-400 mb-1">Características Clave (separadas por coma)</label>
+          <input id="npSpecs" type="text" placeholder="Qi2 25W, Pantalla LED, 7.8mm grosor, Certificación CE/FCC" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-white" />
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold cursor-pointer">Guardar Producto</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ADD FACTORY MODAL -->
+  <div id="addFactoryModal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card border border-slate-700 rounded-2xl max-w-lg w-full p-5 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h3 class="text-sm font-bold text-white">Registrar Nueva Fábrica OEM / ODM</h3>
+        <button onclick="closeFactoryModal()" class="text-slate-400 hover:text-white cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form onsubmit="saveNewFactory(event)" class="space-y-3 text-xs">
+        <div>
+          <label class="block text-slate-400 mb-1">Nombre de la Fábrica</label>
+          <input required id="nfName" type="text" placeholder="Ej. Shenzhen Baseus / Joyroom" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-white" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-slate-400 mb-1">Vertical Principal</label>
+            <select id="nfVertical" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-white">
+              <option value="mobile">Celulares & Carga</option>
+              <option value="smarthome">Smart Home & IoT</option>
+              <option value="electronics">Electrónica & Makers</option>
+              <option value="gaming">Gaming & PC</option>
+              <option value="gadgets">Gadgets & Audio</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Ciudad / Hub Industrial</label>
+            <input required id="nfCity" type="text" value="Shenzhen, Guangdong" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-white" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-slate-400 mb-1">Web Oficial B2B</label>
+            <input required id="nfUrl" type="url" placeholder="https://..." class="w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-white" />
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">WhatsApp / WeChat / Email</label>
+            <input id="nfContact" type="text" placeholder="+86 138..." class="w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-white" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-slate-400 mb-1">Especialidad y Condiciones MOQ</label>
+          <textarea required id="nfDesc" rows="2" placeholder="Fabricante directo de cargadores GaN y cables 240W. Pedidos mixtos desde 20 uds/modelo." class="w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-white"></textarea>
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold cursor-pointer">Guardar Fábrica</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 border border-cyan-500/40 text-white px-4 py-3 rounded-xl shadow-2xl text-xs font-semibold flex items-center gap-2.5">
+    <i class="fa-solid fa-circle-check text-cyan-400 text-sm"></i>
+    <span id="toastMsg">Actualizado</span>
+  </div>
+
+  <script>
+    const VERTICALS = [
+      { id: 'all', label: 'Todas las Áreas', icon: 'fa-layer-group' },
+      { id: 'mobile', label: 'Celulares & Carga', icon: 'fa-mobile-screen-button' },
+      { id: 'smarthome', label: 'Smart Home & IoT', icon: 'fa-house-signal' },
+      { id: 'electronics', label: 'Electrónica & Makers', icon: 'fa-microchip' },
+      { id: 'gaming', label: 'Gaming & PC', icon: 'fa-gamepad' },
+      { id: 'gadgets', label: 'Gadgets & Audio', icon: 'fa-headphones-simple' }
+    ];
+
+    // SVG Data URI generator for crisp thematic hardware illustrations
+    function makeTechBanner(title, subtitle, c1, c2, iconUnicode) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="420" viewBox="0 0 800 420">
+        <defs>
+          <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="${c1}"/>
+            <stop offset="100%" stop-color="${c2}"/>
+          </linearGradient>
+          <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+            <path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="1"/>
+          </pattern>
+        </defs>
+        <rect width="800" height="420" fill="url(#g)"/>
+        <rect width="800" height="420" fill="url(#grid)"/>
+        <circle cx="660" cy="110" r="140" fill="rgba(255,255,255,0.06)"/>
+        <circle cx="140" cy="340" r="110" fill="rgba(255,255,255,0.05)"/>
+        <rect x="44" y="44" width="170" height="32" rx="16" fill="rgba(15,23,42,0.55)" stroke="rgba(255,255,255,0.2)"/>
+        <text x="129" y="65" font-family="Inter,Arial,sans-serif" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">${subtitle}</text>
+        <text x="44" y="160" font-family="Inter,Arial,sans-serif" font-size="34" font-weight="800" fill="#ffffff">${title}</text>
+        <text x="44" y="200" font-family="Inter,Arial,sans-serif" font-size="16" fill="rgba(255,255,255,0.8)">OEM / ODM Direct Factory Spec • Shenzhen Hub</text>
+      </svg>`;
+      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+    }
+
+    const DEFAULT_PRODUCTS = [
+      {
+        id: 'p1',
+        name: 'Power Bank Magnético Qi2 Ultra-Slim 5000mAh (<8mm)',
+        vertical: 'mobile',
+        fob: 9.80,
+        moq: 50,
+        margin: '140%',
+        tag: 'Top Ventas Qi2',
+        factoryName: 'Shenzhen BHDChina Tech',
+        factoryUrl: 'https://www.bhdchina.com',
+        searchQuery: 'Qi2 ultra slim magnetic power bank 5000mah aluminum',
+        img: makeTechBanner('Power Bank Qi2 7.8mm', 'CARGA MAGNÉTICA', '#0284c7', '#1e1b4b'),
+        desc: 'Batería magnética ultradelgada de aleación de aluminio con certificación Qi2 de 15W/25W, imanes N52 de alta sujeción y control térmico NTC.',
+        specs: ['Grosor ultra-fino: 7.8 mm', 'Carga inalámbrica Qi2 + USB-C PD 20W', 'Chasis aluminio CNC disipador', 'Certificación CE / FCC / RoHS / UN38.3']
+      },
+      {
+        id: 'p2',
+        name: 'Cargador GaN 4ta Gen 100W con Pantalla LCD Digital',
+        vertical: 'mobile',
+        fob: 11.50,
+        moq: 30,
+        margin: '125%',
+        tag: 'Alta Rotación',
+        factoryName: 'Shenzhen Mcdodo Industrial',
+        factoryUrl: 'https://www.mcdodo.com',
+        searchQuery: '100W GaN charger digital display US plug',
+        img: makeTechBanner('Cargador GaN 100W LCD', 'NITRURO DE GALIO', '#0d9488', '#0f172a'),
+        desc: 'Cargador compacto de 3 puertos (2x USB-C + 1x USB-A) con pantalla digital que muestra en vivo los vatios entregados. Clavija US plegable.',
+        specs: ['Potencia real 100W (PD3.1 / PPS / QC4+)', 'Display LCD de voltaje y vatios en tiempo real', 'Clavija americana US Plug plegable 110-240V', 'Protección contra sobretensión y temperatura']
+      },
+      {
+        id: 'p3',
+        name: 'Cable Trenzado 240W USB-C con Visor LED y Punta Magnética',
+        vertical: 'mobile',
+        fob: 2.15,
+        moq: 100,
+        margin: '210%',
+        tag: 'Margen Alto',
+        factoryName: 'Shenzhen Joyroom Technology',
+        factoryUrl: 'https://www.joyroom.com/pages/business',
+        searchQuery: '240W LED display braided usb c cable',
+        img: makeTechBanner('Cable 240W Display LED', 'ACCESORIO VIRAL', '#2563eb', '#172554'),
+        desc: 'Cable de nylon trenzado de alta resistencia con chip E-Marker 240W y pantalla LED transparente que exhibe la potencia de carga.',
+        specs: ['Soporta hasta 240W (48V/5A)', 'Chip inteligente E-Marker integrado', 'Visor LED digital en conector', 'Longitud 1.2m / 2m con velcro organizador']
+      },
+      {
+        id: 'p4',
+        name: 'Plotter Cortadora Inteligente de Hidrogel Wi-Fi / Cloud',
+        vertical: 'mobile',
+        fob: 145.00,
+        moq: 2,
+        margin: '95%',
+        tag: 'Para Puntos de Venta',
+        factoryName: 'Rock Space (Shenzhen Renqing)',
+        factoryUrl: 'https://www.rockspaceb2b.com',
+        searchQuery: 'hydrogel film cutting machine smart plotter',
+        img: makeTechBanner('Plotter Hidrogel Cloud', 'EQUIPO TIENDA', '#4f46e5', '#0f172a'),
+        desc: 'Máquina cortadora automática con base de datos en la nube de +40,000 modelos (celulares, relojes, consolas). Elimina el inventario muerto de micas.',
+        specs: ['Base de datos actualizada diariamente vía Wi-Fi', 'Corte de precisión 0.01mm sin rebabas', 'Compatible con láminas HD, Mate, Privacidad y UV', 'Incluye cuchillas de repuesto y tapete']
+      },
+      {
+        id: 'p5',
+        name: 'Cámara Solar Dual-Lens 4G LTE / Wi-Fi con Seguimiento IA',
+        vertical: 'smarthome',
+        fob: 26.80,
+        moq: 20,
+        margin: '115%',
+        tag: 'Demanda Agro / Fincas',
+        factoryName: 'Jovision Technology Co.',
+        factoryUrl: 'https://www.jovision.com',
+        searchQuery: 'dual lens solar 4G PTZ security camera',
+        img: makeTechBanner('Cámara Solar Dual 4G', 'SEGURIDAD IOT', '#059669', '#064e3b'),
+        desc: 'Cámara de seguridad autónoma con panel solar de 8W, doble lente (gran angular fijo + PTZ 360°), visión nocturna a color y ranura SIM 4G.',
+        specs: ['Doble lente 4MP + 4MP sin puntos ciegos', 'Panel solar 8W + batería 12,000mAh integrada', 'Detección humana PIR + sirena disuasiva', 'Certificación IP66 exterior + App Tuya / V380']
+      },
+      {
+        id: 'p6',
+        name: 'Cerradura Inteligente Biométrica Facial 3D + Tuya Wi-Fi',
+        vertical: 'smarthome',
+        fob: 54.00,
+        moq: 10,
+        margin: '110%',
+        tag: 'Hogar & Oficinas',
+        factoryName: 'Shenzhen Kaadas Intelligent',
+        factoryUrl: 'https://www.kaadasgroup.com',
+        searchQuery: '3D face recognition tuya smart door lock camera',
+        img: makeTechBanner('Cerradura Facial 3D IoT', 'SMART HOME', '#0891b2', '#164e63'),
+        desc: 'Cerradura de aluminio aeroespacial con reconocimiento facial infrarrojo, huella dactilar, mirilla con cámara HD y apertura remota desde celular.',
+        specs: ['6 métodos: Rostro 3D, Huella, PIN, RFID, App, Llave', 'Cámara gran angular integrada con timbre', 'Batería de litio recargable 4200mAh', 'Compatible con puertas de madera y metal']
+      },
+      {
+        id: 'p7',
+        name: 'Proyector Portátil Giratorio 180° Android 13 + Wi-Fi 6',
+        vertical: 'smarthome',
+        fob: 34.50,
+        moq: 15,
+        margin: '120%',
+        tag: 'Viral Redes',
+        factoryName: 'Shenzhen Magcubic / Wanbo',
+        factoryUrl: 'https://www.szwanbo.com',
+        searchQuery: 'HY320 180 rotatable smart projector wifi6',
+        img: makeTechBanner('Proyector 180° Wi-Fi 6', 'ENTRETENIMIENTO', '#7c3aed', '#1e1b4b'),
+        desc: 'Mini proyector con soporte giratorio de 180° para proyectar en pared o techo, corrección trapezoidal automática y apps de streaming integradas.',
+        specs: ['Resolución nativa 1080P soportando 4K', 'Base giratoria 180° + Auto-Keystone', 'Wi-Fi 6 Dual Band + Bluetooth 5.2', 'Entrada HDMI / USB / Audio 3.5mm']
+      },
+      {
+        id: 'p8',
+        name: 'Placa Desarrollo ESP32-S3 con Pantalla Táctil AMOLED + LoRa',
+        vertical: 'electronics',
+        fob: 14.20,
+        moq: 25,
+        margin: '130%',
+        tag: 'Makers & Proyectos',
+        factoryName: 'Shenzhen LilyGO / Waveshare',
+        factoryUrl: 'https://www.lilygo.cc',
+        searchQuery: 'ESP32 S3 AMOLED display LoRa development board',
+        img: makeTechBanner('ESP32-S3 AMOLED + LoRa', 'ELECTRÓNICA & IOT', '#d97706', '#451a03'),
+        desc: 'Módulo todo-en-uno para prototipado industrial, telemetría LoRa de largo alcance e interfaces HMI táctiles con Wi-Fi y Bluetooth 5.',
+        specs: ['MCU ESP32-S3 Dual-Core 240MHz (16MB Flash / 8MB PSRAM)', 'Pantalla táctil capacitiva AMOLED 1.91"', 'Transceptor LoRa SX1262 (915MHz América)', 'Conector batería LiPo + expansión Qwiic/I2C']
+      },
+      {
+        id: 'p9',
+        name: 'Cautín Inteligente Portátil USB-C PD 100W Pantalla OLED',
+        vertical: 'electronics',
+        fob: 16.90,
+        moq: 20,
+        margin: '115%',
+        tag: 'Taller & Servicio Técnico',
+        factoryName: 'Miniware / Sequre Tech',
+        factoryUrl: 'https://www.sequremall.com',
+        searchQuery: '100W PD portable smart soldering iron OLED',
+        img: makeTechBanner('Cautín Smart PD 100W', 'HERRAMIENTAS PRO', '#ea580c', '#431407'),
+        desc: 'Soldador de precisión con calentamiento en 6 segundos mediante cargador USB-C PD o batería LiPo, control PID digital y modo reposo automático.',
+        specs: ['Potencia hasta 100W (calienta a 350°C en 6s)', 'Alimentación USB-C PD / QC / DC 9-24V', 'Cuerpo metálico CNC con pantalla OLED', 'Puntas intercambiables de calentamiento interno']
+      },
+      {
+        id: 'p10',
+        name: 'Teclado Mecánico Magnético Hall Effect 8000Hz Rapid Trigger',
+        vertical: 'gaming',
+        fob: 28.50,
+        moq: 20,
+        margin: '110%',
+        tag: 'Tendencia eSports',
+        factoryName: 'Shenzhen Ajazz / Aula',
+        factoryUrl: 'https://www.aajazz.com',
+        searchQuery: 'magnetic switch hall effect 8k rapid trigger keyboard',
+        img: makeTechBanner('Teclado Magnético 8K Hz', 'GAMING ESPORTS', '#e11d48', '#4c0519'),
+        desc: 'Teclado compacto 65%/75% con switches magnéticos ajustables desde 0.1mm, tasa de sondeo de 8000Hz y estructura Gasket Mount silenciosa.',
+        specs: ['Switches magnéticos Hall Effect (Rapid Trigger)', 'Polling Rate real de 8000Hz (0.125ms)', 'Iluminación RGB South-Facing + Software Web', 'Keycaps PBT Double-Shot de alta durabilidad']
+      },
+      {
+        id: 'p11',
+        name: 'Mini PC Industrial & Oficina Intel N100 / 16GB DDR5 / 512GB',
+        vertical: 'gaming',
+        fob: 118.00,
+        moq: 5,
+        margin: '75%',
+        tag: 'B2B & Puntos de Venta',
+        factoryName: 'Shenzhen GMKtec / Beelink',
+        factoryUrl: 'https://www.gmktec.com',
+        searchQuery: 'Intel N100 Mini PC 16GB DDR5 dual LAN',
+        img: makeTechBanner('Mini PC Intel N100 DDR5', 'COMPUTACIÓN', '#3b82f6', '#172554'),
+        desc: 'Computadora ultracompacta de bajo consumo (6W TDP) con doble salida HDMI 4K, doble puerto LAN Gigabit y soporte VESA para monitores.',
+        specs: ['Procesador Intel Alder Lake-N100 (hasta 3.4GHz)', '16GB RAM DDR5 + SSD NVMe M.2 512GB', 'Doble HDMI 4K@60Hz + Wi-Fi 6 + BT 5.2', 'Ideal para POS, oficinas y señalización digital']
+      },
+      {
+        id: 'p12',
+        name: 'Soplador Turbo Jet Fan 130,000 RPM Batería 8000mAh',
+        vertical: 'gadgets',
+        fob: 13.40,
+        moq: 30,
+        margin: '145%',
+        tag: 'Súper Viral TikTok',
+        factoryName: 'Shenzhen Xierun Electronics',
+        factoryUrl: 'https://www.xierunelec.com',
+        searchQuery: '130000 rpm mini turbo jet fan brushless blower',
+        img: makeTechBanner('Turbo Jet Fan 130K RPM', 'GADGET VIRAL', '#06b6d4', '#083344'),
+        desc: 'Mini turbina con motor brushless de 130,000 RPM para limpieza de PC, consolas, autos y encendido de parrillas. Incluye boquillas magnéticas.',
+        specs: ['Motor sin escobillas 130,000 RPM (52 m/s viento)', 'Batería dual 21700 de 8000mAh carga USB-C', 'Regulación continua de velocidad', 'Carcasa de aluminio / ABS ignífugo']
+      },
+      {
+        id: 'p13',
+        name: 'Audífonos TWS con Pantalla Táctil a Color en el Estuche (ANC)',
+        vertical: 'gadgets',
+        fob: 8.90,
+        moq: 50,
+        margin: '155%',
+        tag: 'Alta Demanda',
+        factoryName: 'Shenzhen Awei Electronics',
+        factoryUrl: 'https://www.awei.hk',
+        searchQuery: 'TWS earbuds smart touch screen charging case ANC',
+        img: makeTechBanner('Audífonos TWS Touch Screen', 'AUDIO INTELIGENTE', '#8b5cf6', '#2e1065'),
+        desc: 'Auriculares Bluetooth 5.4 con cancelación activa de ruido (-42dB) y pantalla LCD táctil en el estuche para ecualizar, buscar audífonos y controlar cámara.',
+        specs: ['Bluetooth 5.4 de baja latencia + ANC -42dB', 'Pantalla táctil LED con 12 funciones integradas', 'Autonomía de 6h + 30h con estuche', 'Resistencia al sudor IPX5']
+      },
+      {
+        id: 'p14',
+        name: 'Adaptador CarPlay & Android Auto Inalámbrico Mini USB',
+        vertical: 'gadgets',
+        fob: 14.80,
+        moq: 30,
+        margin: '135%',
+        tag: 'Accesorios Auto',
+        factoryName: 'Carlinkit / Ottocast OEM',
+        factoryUrl: 'https://www.carlinkit.com',
+        searchQuery: 'mini wireless carplay android auto 2 in 1 adapter',
+        img: makeTechBanner('CarPlay & Android Auto Mini', 'AUTOMOTRIZ', '#10b981', '#022c22'),
+        desc: 'Dongle ultracompacto 2-en-1 que convierte pantallas de auto con CarPlay/Android Auto cableado a conexión inalámbrica automática en 5 segundos.',
+        specs: ['Compatible 2-en-1: iOS CarPlay + Android Auto', 'Chip Wi-Fi 5.8GHz de conexión instantánea', 'Incluye adaptador USB-A a USB-C', 'Actualizaciones OTA vía navegador móvil']
+      }
+    ];
+
+    const DEFAULT_FACTORIES = [
+      { id: 'f1', name: 'Earldom (Guangzhou / Foshan)', vertical: 'mobile', city: 'Guangzhou, Guangdong', url: 'https://www.earldom.com', contact: 'WhatsApp/WeChat en web B2B', desc: 'Catálogo masivo de accesorios celulares con empaque listo para vitrina. Permite pedidos mixtos desde 10-25 uds/modelo.' },
+      { id: 'f2', name: 'Shenzhen Joyroom Technology', vertical: 'mobile', city: 'Shenzhen, Guangdong', url: 'https://www.joyroom.com/pages/business', contact: 'Canal Distribuidores LATAM', desc: 'Fuerte en soportes magnéticos para auto, cables rápidos, cargadores GaN y gadgets de diseño moderno.' },
+      { id: 'f3', name: 'Shenzhen Mcdodo Industrial', vertical: 'mobile', city: 'Shenzhen, Guangdong', url: 'https://www.mcdodo.com', contact: 'sales@mcdodo.com', desc: 'Pioneros en cables inteligentes con pantalla LED de vatios, corte automático y cargadores GaN de alta potencia.' },
+      { id: 'f4', name: 'Shenzhen LDNIO Technology', vertical: 'mobile', city: 'Shenzhen, Guangdong', url: 'https://www.ldnio.com', contact: 'Export Dept. Shenzhen', desc: 'Especialistas en regletas inteligentes con puertos USB-C PD, cargadores de pared y de auto de alta durabilidad.' },
+      { id: 'f5', name: 'Rock Space (Shenzhen Renqing)', vertical: 'mobile', city: 'Shenzhen, Guangdong', url: 'https://www.rockspaceb2b.com', contact: 'Portal Mayorista B2B', desc: 'Líderes mundiales en plotters cortadoras de láminas de hidrogel y protección de pantallas.' },
+      { id: 'f6', name: 'BHDChina Tech Co., Ltd.', vertical: 'mobile', city: 'Shenzhen, Guangdong', url: 'https://www.bhdchina.com', contact: 'OEM/ODM Low MOQ', desc: 'Fábrica directa de power banks Qi2 ultradelgados con pantallas inteligentes y certificaciones internacionales.' },
+      { id: 'f7', name: 'Guangzhou Haotu Tech (HOTTU)', vertical: 'mobile', city: 'Guangzhou, Guangdong', url: 'https://www.hottuglobal.com', contact: '+86 137-1151-0342 / wukui0214@163.com', desc: 'Carga rápida, power banks de alta capacidad, parlantes Bluetooth y TWS con atención directa.' },
+      { id: 'f8', name: 'Jovision Technology Co.', vertical: 'smarthome', city: 'Jinan / Shenzhen', url: 'https://www.jovision.com', contact: 'export@jovision.com', desc: 'Fabricante directo de cámaras de seguridad IP, cámaras solares 4G LTE y sistemas NVR con IA.' },
+      { id: 'f9', name: 'Shenzhen Kaadas Intelligent', vertical: 'smarthome', city: 'Shenzhen, Guangdong', url: 'https://www.kaadasgroup.com', contact: 'Global OEM Team', desc: 'Fábrica líder en cerraduras inteligentes biométricas faciales 3D y control de acceso IoT.' },
+      { id: 'f10', name: 'Shenzhen Wanbo / Magcubic Tech', vertical: 'smarthome', city: 'Shenzhen, Guangdong', url: 'https://www.szwanbo.com', contact: 'B2B OEM Projector', desc: 'Fabricantes de proyectores LED portátiles Android giratorios 180° y cine en casa compacto.' },
+      { id: 'f11', name: 'Shenzhen LilyGO Electronics', vertical: 'electronics', city: 'Shenzhen, Guangdong', url: 'https://www.lilygo.cc', contact: 'sales@lilygo.cc', desc: 'Fabricante de placas ESP32, módulos LoRa, pantallas AMOLED/E-Paper y hardware para desarrolladores.' },
+      { id: 'f12', name: 'Waveshare Electronics', vertical: 'electronics', city: 'Shenzhen, Guangdong', url: 'https://www.waveshare.com', contact: 'b2b@waveshare.com', desc: 'Catálogo extenso de sensores industriales, pantallas táctiles HMI, módulos Raspberry Pi y robótica.' },
+      { id: 'f13', name: 'Sequre / Miniware Tech', vertical: 'electronics', city: 'Guangzhou, Guangdong', url: 'https://www.sequremall.com', contact: 'info@sequremall.com', desc: 'Fabricantes de cautines inteligentes USB-C PD, fuentes de laboratorio portátiles y herramientas SMD.' },
+      { id: 'f14', name: 'Shenzhen Ajazz / Aula Tech', vertical: 'gaming', city: 'Dongguan / Shenzhen', url: 'https://www.aajazz.com', contact: 'OEM Gaming Peripherals', desc: 'Fábrica directa de teclados mecánicos magnéticos Hall Effect, mouse ultraligeros 8K y audio gamer.' },
+      { id: 'f15', name: 'Shenzhen GMKtec Technology', vertical: 'gaming', city: 'Shenzhen, Guangdong', url: 'https://www.gmktec.com', contact: 'b2b@gmktec.com', desc: 'Fabricante líder de Mini PCs Intel N100/Ryzen para oficina, puntos de venta y gaming compacto.' },
+      { id: 'f16', name: 'Shenzhen Xierun Electronics', vertical: 'gadgets', city: 'Shenzhen, Guangdong', url: 'https://www.xierunelec.com', contact: 'R&D Gadgets OEM', desc: 'Desarrollo y fabricación de gadgets virales, sopladores Turbo Jet Fan y dispositivos innovadores.' },
+      { id: 'f17', name: 'Shenzhen Awei Electronics', vertical: 'gadgets', city: 'Shenzhen, Guangdong', url: 'https://www.awei.hk', contact: 'sales@awei.hk', desc: 'Fábrica propia de moldes para audífonos TWS con pantalla táctil, diademas ANC y parlantes.' },
+      { id: 'f18', name: 'Carlinkit / Huizhou Yunlian', vertical: 'gadgets', city: 'Huizhou, Guangdong', url: 'https://www.carlinkit.com', contact: 'b2b@carlinkit.com', desc: 'Fábrica líder en adaptadores inalámbricos CarPlay, Android Auto y AI Boxes multimedia para vehículos.' }
+    ];
+
+    let state = {
+      activeVertical: 'all',
+      activeView: 'trends',
+      products: JSON.parse(localStorage.getItem('tir_products_v3')) || DEFAULT_PRODUCTS,
+      factories: JSON.parse(localStorage.getItem('tir_factories_v3')) || DEFAULT_FACTORIES,
+      rfq: JSON.parse(localStorage.getItem('tir_rfq_v3')) || [],
+      lastSync: localStorage.getItem('tir_last_sync_v3') || 'Hoy • Catálogo Verificado Shenzhen / Guangzhou'
+    };
+
+    function saveState() {
+      localStorage.setItem('tir_products_v3', JSON.stringify(state.products));
+      localStorage.setItem('tir_factories_v3', JSON.stringify(state.factories));
+      localStorage.setItem('tir_rfq_v3', JSON.stringify(state.rfq));
+      localStorage.setItem('tir_last_sync_v3', state.lastSync);
+      updateKpis();
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 3200);
+    }
+
+    function renderVerticalTabs() {
+      const container = document.getElementById('verticalTabs');
+      container.innerHTML = VERTICALS.map(v => {
+        const active = state.activeVertical === v.id;
+        return `
+          <button onclick="setVertical('${v.id}')" class="flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer ${
+            active
+              ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 shadow-sm'
+              : 'bg-slate-800/70 text-slate-400 hover:text-white hover:bg-slate-800 border border-transparent'
+          }">
+            <i class="fa-solid ${v.icon}"></i>
+            <span>${v.label}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function setVertical(id) {
+      state.activeVertical = id;
+      renderVerticalTabs();
+      renderCurrentView();
+    }
+
+    function switchView(view) {
+      state.activeView = view;
+      ['trends', 'factories', 'rfq'].forEach(v => {
+        document.getElementById(`view-${v}`).classList.toggle('hidden', v !== view);
+        const btn = document.getElementById(`tabBtn-${v}`);
+        if (v === view) {
+          btn.className = 'px-4 py-2 rounded-xl text-xs font-bold bg-cyan-500 text-slate-950 transition cursor-pointer';
+        } else {
+          btn.className = 'px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition cursor-pointer';
+        }
+      });
+      renderCurrentView();
+    }
+
+    function getVerticalLabel(id) {
+      const found = VERTICALS.find(v => v.id === id);
+      return found ? found.label : 'Tecnología';
+    }
+
+    function renderCurrentView() {
+      const q = document.getElementById('searchInput').value.toLowerCase().trim();
+      if (state.activeView === 'trends') renderProducts(q);
+      if (state.activeView === 'factories') renderFactories(q);
+      if (state.activeView === 'rfq') renderRfq();
+      updateKpis();
+    }
+
+    function renderProducts(query = '') {
+      const grid = document.getElementById('productsGrid');
+      const filtered = state.products.filter(p => {
+        const matchVert = state.activeVertical === 'all' || p.vertical === state.activeVertical;
+        const matchQuery = !query || p.name.toLowerCase().includes(query) || p.factoryName.toLowerCase().includes(query) || (p.specs && p.specs.join(' ').toLowerCase().includes(query));
+        return matchVert && matchQuery;
+      });
+
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="col-span-full glass-card rounded-2xl p-10 text-center text-slate-400 text-sm">No hay productos que coincidan con este filtro.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(p => {
+        const alibabaUrl = `https://www.alibaba.com/trade/search?SearchText=${encodeURIComponent(p.searchQuery || p.name)}`;
+        const gsUrl = `https://www.globalsources.com/searchList/products?keyWord=${encodeURIComponent(p.searchQuery || p.name)}`;
+        return `
+          <article class="glass-card rounded-2xl overflow-hidden flex flex-col justify-between hover:border-cyan-500/40 transition group">
+            <div>
+              <!-- Product Visual Header -->
+              <div onclick="openSpecsModal('${p.id}')" class="relative h-44 w-full bg-slate-900 overflow-hidden cursor-pointer">
+                <img src="${p.img}" alt="${p.name}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
+                <div class="absolute inset-0 product-img-overlay"></div>
+                <div class="absolute top-3 left-3 flex items-center gap-1.5">
+                  <span class="px-2.5 py-1 rounded-lg bg-slate-950/80 backdrop-blur text-[10px] font-bold text-cyan-300 border border-cyan-500/30">
+                    ${getVerticalLabel(p.vertical)}
+                  </span>
+                </div>
+                <div class="absolute top-3 right-3">
+                  <span class="px-2 py-1 rounded-lg bg-emerald-500/90 text-slate-950 text-[10px] font-extrabold">
+                    +${p.margin} Margen
+                  </span>
+                </div>
+                <div class="absolute bottom-2.5 left-3.5 right-3.5 flex items-end justify-between">
+                  <div>
+                    <p class="text-[10px] text-slate-300 uppercase tracking-wider font-semibold">FOB Estimado</p>
+                    <p class="text-xl font-extrabold text-white">$${Number(p.fob).toFixed(2)} <span class="text-xs font-normal text-slate-300">/ ud</span></p>
+                  </div>
+                  <span class="text-[11px] font-semibold text-slate-200 bg-slate-900/85 px-2.5 py-1 rounded-lg border border-slate-700">
+                    MOQ: ${p.moq} uds
+                  </span>
+                </div>
+              </div>
+
+              <!-- Card Body -->
+              <div class="p-4 space-y-2.5">
+                <h3 onclick="openSpecsModal('${p.id}')" class="text-sm font-bold text-white leading-snug hover:text-cyan-400 cursor-pointer transition">
+                  ${p.name}
+                </h3>
+                <p class="text-xs text-slate-400 line-clamp-2 leading-relaxed">${p.desc}</p>
+
+                <!-- Key Specs Pills -->
+                <div class="flex flex-wrap gap-1.5 pt-1">
+                  ${(p.specs || []).slice(0, 3).map(s => `
+                    <span class="text-[10px] px-2 py-0.5 rounded-md bg-slate-800/90 text-slate-300 border border-slate-700/80">${s}</span>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+
+            <!-- Action Links Footer -->
+            <div class="p-4 pt-0 space-y-2">
+              <div class="flex items-center justify-between text-[11px] border-t border-slate-800/80 pt-2.5">
+                <span class="text-slate-400">Fábrica:</span>
+                <a href="${p.factoryUrl}" target="_blank" class="font-bold text-cyan-400 hover:underline flex items-center gap-1 truncate max-w-[190px]">
+                  <span>${p.factoryName}</span>
+                  <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i>
+                </a>
+              </div>
+
+              <div class="grid grid-cols-3 gap-1.5 pt-1">
+                <button onclick="openSpecsModal('${p.id}')" class="py-2 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-[11px] font-bold flex items-center justify-center gap-1 transition cursor-pointer">
+                  <i class="fa-solid fa-list-check text-cyan-400"></i>
+                  <span>Ficha / Specs</span>
+                </button>
+                <a href="${alibabaUrl}" target="_blank" class="py-2 px-2 rounded-xl bg-orange-600/20 hover:bg-orange-600/30 text-orange-300 border border-orange-500/30 text-[11px] font-bold flex items-center justify-center gap-1 transition">
+                  <i class="fa-solid fa-store"></i>
+                  <span>Alibaba B2B</span>
+                </a>
+                <button onclick="addToRfq('${p.id}')" class="py-2 px-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold flex items-center justify-center gap-1 transition cursor-pointer">
+                  <i class="fa-solid fa-plus"></i>
+                  <span>Cotizar</span>
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function renderFactories(query = '') {
+      const grid = document.getElementById('factoriesGrid');
+      const filtered = state.factories.filter(f => {
+        const matchVert = state.activeVertical === 'all' || f.vertical === state.activeVertical;
+        const matchQuery = !query || f.name.toLowerCase().includes(query) || f.desc.toLowerCase().includes(query) || f.city.toLowerCase().includes(query);
+        return matchVert && matchQuery;
+      });
+
+      grid.innerHTML = filtered.map(f => {
+        const alibabaFactorySearch = `https://www.alibaba.com/trade/search?fsb=y&IndexArea=company_en&SearchText=${encodeURIComponent(f.name.split('(')[0].trim())}`;
+        return `
+          <div class="glass-card rounded-2xl p-5 flex flex-col justify-between space-y-4 hover:border-emerald-500/40 transition">
+            <div class="space-y-2.5">
+              <div class="flex items-start justify-between gap-2">
+                <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-[10px] font-bold">
+                  ${getVerticalLabel(f.vertical)}
+                </span>
+                <span class="text-[11px] text-slate-400 flex items-center gap-1">
+                  <i class="fa-solid fa-location-dot text-rose-400"></i>
+                  ${f.city}
+                </span>
+              </div>
+              <h3 class="text-base font-extrabold text-white">${f.name}</h3>
+              <p class="text-xs text-slate-300 leading-relaxed">${f.desc}</p>
+              <div class="text-[11px] bg-slate-900/90 border border-slate-800 rounded-lg px-3 py-2 text-slate-300">
+                <strong class="text-slate-400">Contacto:</strong> ${f.contact}
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-800">
+              <a href="${f.url}" target="_blank" class="py-2 px-3 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                <i class="fa-solid fa-globe"></i>
+                <span>Web Oficial B2B</span>
+              </a>
+              <a href="${alibabaFactorySearch}" target="_blank" class="py-2 px-3 rounded-xl bg-orange-600/20 hover:bg-orange-600/30 text-orange-300 border border-orange-500/30 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                <i class="fa-solid fa-building"></i>
+                <span>Ver en Alibaba</span>
+              </a>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openSpecsModal(prodId) {
+      const p = state.products.find(item => item.id === prodId);
+      if (!p) return;
+      document.getElementById('modalProdImg').src = p.img;
+      document.getElementById('modalProdVertical').textContent = getVerticalLabel(p.vertical);
+      document.getElementById('modalProdTitle').textContent = p.name;
+      document.getElementById('modalProdFob').textContent = `$${Number(p.fob).toFixed(2)} USD`;
+      document.getElementById('modalProdMoq').textContent = `${p.moq} uds`;
+      document.getElementById('modalProdMargin').textContent = `+${p.margin}`;
+      document.getElementById('modalProdDesc').textContent = p.desc;
+      document.getElementById('modalProdFactoryName').textContent = p.factoryName;
+      document.getElementById('modalLinkFactory').href = p.factoryUrl;
+      document.getElementById('modalLinkAlibaba').href = `https://www.alibaba.com/trade/search?SearchText=${encodeURIComponent(p.searchQuery || p.name)}`;
+
+      const specsUl = document.getElementById('modalProdSpecsList');
+      specsUl.innerHTML = (p.specs || []).map(s => `
+        <li class="flex items-start gap-2">
+          <i class="fa-solid fa-check text-emerald-400 mt-0.5"></i>
+          <span>${s}</span>
+        </li>
+      `).join('');
+
+      document.getElementById('modalAddRfqBtn').onclick = () => {
+        addToRfq(p.id);
+        closeSpecsModal();
+      };
+
+      document.getElementById('specsModal').classList.remove('hidden');
+    }
+
+    function closeSpecsModal() {
+      document.getElementById('specsModal').classList.add('hidden');
+    }
+
+    function addToRfq(prodId) {
+      const prod = state.products.find(p => p.id === prodId);
+      if (!prod) return;
+      const existing = state.rfq.find(item => item.id === prodId);
+      if (existing) {
+        existing.qty += prod.moq;
+      } else {
+        state.rfq.push({ id: prod.id, name: prod.name, fob: prod.fob, qty: prod.moq, factoryName: prod.factoryName });
+      }
+      saveState();
+      showToast(`Añadido a cotización: ${prod.name}`);
+    }
+
+    function updateRfqQty(prodId, delta) {
+      const item = state.rfq.find(i => i.id === prodId);
+      if (!item) return;
+      item.qty = Math.max(1, item.qty + delta);
+      saveState();
+      renderRfq();
+    }
+
+    function removeRfqItem(prodId) {
+      state.rfq = state.rfq.filter(i => i.id !== prodId);
+      saveState();
+      renderRfq();
+    }
+
+    function clearRfq() {
+      state.rfq = [];
+      saveState();
+      renderRfq();
+    }
+
+    function renderRfq() {
+      const list = document.getElementById('rfqItemsList');
+      if (!state.rfq.length) {
+        list.innerHTML = `<p class="text-xs text-slate-400 py-6 text-center">Aún no has agregado productos. Haz clic en <strong>"Cotizar"</strong> en cualquier tarjeta de tendencia.</p>`;
+        generateRfqText();
+        return;
+      }
+
+      list.innerHTML = state.rfq.map(item => `
+        <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-900/90 border border-slate-800 rounded-xl p-3">
+          <div class="flex-1 min-w-[200px]">
+            <p class="text-xs font-bold text-white">${item.name}</p>
+            <p class="text-[11px] text-slate-400">Fábrica: ${item.factoryName} • FOB: $${Number(item.fob).toFixed(2)}</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="updateRfqQty('${item.id}', -10)" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold cursor-pointer">-10</button>
+            <span class="text-xs font-extrabold text-cyan-400 w-14 text-center">${item.qty} uds</span>
+            <button onclick="updateRfqQty('${item.id}', 10)" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold cursor-pointer">+10</button>
+            <span class="text-xs font-bold text-emerald-400 w-20 text-right">$${(item.fob * item.qty).toFixed(2)}</span>
+            <button onclick="removeRfqItem('${item.id}')" class="text-rose-400 hover:text-rose-300 ml-1 cursor-pointer"><i class="fa-solid fa-trash"></i></button>
+          </div>
+        </div>
+      `).join('');
+
+      generateRfqText();
+    }
+
+    function generateRfqText() {
+      const dest = document.getElementById('rfqDestination').value;
+      const spec = document.getElementById('rfqPlugSpec').value;
+      const total = state.rfq.reduce((acc, i) => acc + i.fob * i.qty, 0);
+
+      const itemsLines = state.rfq.length
+        ? state.rfq.map((i, idx) => `${idx + 1}. ${i.name} — Qty: ${i.qty} pcs (Target FOB: $${Number(i.fob).toFixed(2)})`).join('
+')
+        : '1. [Select products from Trends tab]';
+
+      const msg = `Hello Sales Team,
+
+We are a technology importer from Ecuador looking to place a wholesale order for the following trending items:
+
+${itemsLines}
+
+• Estimated Total Order: ~$${total.toFixed(2)} USD
+• Technical Requirements: ${spec}
+• Destination Port/City: ${dest}
+
+Please send us your best FOB Shenzhen/Guangzhou price list, real product photos/videos, carton weight/CBM, and lead time.
+
+Best regards,
+JG Ingeniería / Import Dept.`;
+
+      document.getElementById('rfqMessageBox').value = msg;
+      document.getElementById('whatsappShareBtn').href = `https://wa.me/?text=${encodeURIComponent(msg)}`;
+    }
+
+    function copyRfqMessage() {
+      const box = document.getElementById('rfqMessageBox');
+      box.select();
+      document.execCommand('copy');
+      showToast('Cotización RFQ copiada al portapapeles');
+    }
+
+    function updateKpis() {
+      document.getElementById('kpiTrends').textContent = state.products.length;
+      document.getElementById('kpiFactories').textContent = state.factories.length;
+      const total = state.rfq.reduce((acc, i) => acc + i.fob * i.qty, 0);
+      document.getElementById('kpiRfqTotal').textContent = `$${total.toFixed(2)}`;
+      document.getElementById('rfqBadge').textContent = state.rfq.length;
+      document.getElementById('lastUpdatedText').textContent = `Última sincronización: ${state.lastSync}`;
+    }
+
+    // Daily Radar Simulation / Fresh Wave Loader
+    const DAILY_WAVES = [
+      {
+        id: 'w_' + Date.now() + '_1',
+        name: 'Anillo Inteligente Smart Ring con Monitor de Salud y Gestos',
+        vertical: 'gadgets',
+        fob: 16.50,
+        moq: 30,
+        margin: '160%',
+        tag: 'Nuevo Radar Hoy',
+        factoryName: 'Shenzhen Colmi / Rogbid Tech',
+        factoryUrl: 'https://www.colmi.com',
+        searchQuery: 'smart health ring titanium IP68 gesture control',
+        img: makeTechBanner('Smart Ring Titanio IP68', 'WEARABLE TENDENCIA', '#0ea5e9', '#1e1b4b'),
+        desc: 'Anillo inteligente ultraligero en aleación de titanio con monitoreo de sueño, frecuencia cardíaca, oxígeno en sangre y control remoto de cámara/TikTok.',
+        specs: ['Batería 7 días + estuche de carga portátil', 'Resistencia al agua 5ATM / IP68', 'App gratuita sin suscripciones mensuales', 'Tallas estándar US 7 a 12']
+      },
+      {
+        id: 'w_' + Date.now() + '_2',
+        name: 'Monitor Portátil 15.6" FHD IPS USB-C Ultra Delgado para Laptop/Consola',
+        vertical: 'gaming',
+        fob: 56.00,
+        moq: 10,
+        margin: '95%',
+        tag: 'Nuevo Radar Hoy',
+        factoryName: 'Shenzhen Uperfect Display',
+        factoryUrl: 'https://www.uperfectmonitor.com',
+        searchQuery: '15.6 portable monitor USB C FHD IPS slim',
+        img: makeTechBanner('Monitor Portátil 15.6" USB-C', 'PRODUCTIVIDAD & GAMING', '#6366f1', '#0f172a'),
+        desc: 'Pantalla secundaria portátil con un solo cable USB-C de video/energía y Mini HDMI. Compatible con laptops, Nintendo Switch, PS5 y Samsung DeX.',
+        specs: ['Panel IPS 1080P 100% sRGB antirreflejo', 'Funda magnética soporte incluida', 'Doble puerto USB-C Full Function + Mini HDMI', 'Altavoces duales integrados']
+      }
+    ];
+
+    function fetchDailyRadar() {
+      const icon = document.getElementById('refreshIcon');
+      icon.classList.add('fa-spin');
+      setTimeout(() => {
+        icon.classList.remove('fa-spin');
+        const now = new Date();
+        state.lastSync = `${now.toLocaleDateString('es-EC')} ${now.toLocaleTimeString('es-EC', { hour: '2-digit', minute: '2-digit' })} • Radar Actualizado`;
+        
+        // Add new wave items if not already added
+        const exists = state.products.some(p => p.name.includes('Anillo Inteligente Smart Ring'));
+        if (!exists) {
+          state.products = [...DAILY_WAVES, ...state.products];
+          showToast('¡Radar actualizado con nuevas tendencias y fábricas de hoy!');
+        } else {
+          showToast('Radar sincronizado al día con precios FOB vigentes.');
+        }
+        saveState();
+        renderCurrentView();
+      }, 750);
+    }
+
+    function openProductModal() { document.getElementById('addProductModal').classList.remove('hidden'); }
+    function closeProductModal() { document.getElementById('addProductModal').classList.add('hidden'); }
+    function openFactoryModal() { document.getElementById('addFactoryModal').classList.remove('hidden'); }
+    function closeFactoryModal() { document.getElementById('addFactoryModal').classList.add('hidden'); }
+
+    function saveNewProduct(e) {
+      e.preventDefault();
+      const name = document.getElementById('npName').value.trim();
+      const vertical = document.getElementById('npVertical').value;
+      const fob = parseFloat(document.getElementById('npFob').value) || 10;
+      const moq = parseInt(document.getElementById('npMoq').value) || 50;
+      const factoryName = document.getElementById('npFactory').value.trim();
+      const factoryUrl = document.getElementById('npUrl').value.trim() || `https://www.alibaba.com/trade/search?SearchText=${encodeURIComponent(name)}`;
+      const customImg = document.getElementById('npImg').value.trim();
+      const specsRaw = document.getElementById('npSpecs').value.trim();
+
+      state.products.unshift({
+        id: 'p_' + Date.now(),
+        name,
+        vertical,
+        fob,
+        moq,
+        margin: '120%',
+        tag: 'Personalizado',
+        factoryName,
+        factoryUrl,
+        searchQuery: name,
+        img: customImg || makeTechBanner(name.slice(0, 26), getVerticalLabel(vertical).toUpperCase(), '#0284c7', '#0f172a'),
+        desc: `Producto registrado en catálogo de importación directa desde ${factoryName}.`,
+        specs: specsRaw ? specsRaw.split(',').map(s => s.trim()) : ['Certificación CE / FCC', 'Garantía directa de fábrica']
+      });
+      saveState();
+      closeProductModal();
+      e.target.reset();
+      renderCurrentView();
+      showToast('Producto agregado al radar');
+    }
+
+    function saveNewFactory(e) {
+      e.preventDefault();
+      state.factories.unshift({
+        id: 'f_' + Date.now(),
+        name: document.getElementById('nfName').value.trim(),
+        vertical: document.getElementById('nfVertical').value,
+        city: document.getElementById('nfCity').value.trim(),
+        url: document.getElementById('nfUrl').value.trim(),
+        contact: document.getElementById('nfContact').value.trim() || 'Contacto en Web Oficial',
+        desc: document.getElementById('nfDesc').value.trim()
+      });
+      saveState();
+      closeFactoryModal();
+      e.target.reset();
+      renderCurrentView();
+      showToast('Fábrica registrada en el directorio');
+    }
+
+    function exportBackup() {
+      const dataStr = JSON.stringify({ products: state.products, factories: state.factories, rfq: state.rfq }, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `TechImport_Radar_Backup_${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Respaldo JSON descargado');
+    }
+
+    function importBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (data.products) state.products = data.products;
+          if (data.factories) state.factories = data.factories;
+          if (data.rfq) state.rfq = data.rfq;
+          saveState();
+          renderCurrentView();
+          showToast('Base de datos restaurada correctamente');
+        } catch (err) {
+          showToast('Error al leer el archivo JSON');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // Init
+    renderVerticalTabs();
+    renderCurrentView();
+  </script>
+</body>
+</html>

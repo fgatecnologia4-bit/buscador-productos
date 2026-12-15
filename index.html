@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>TechImport Radar — Inteligencia de Importación & Fábricas OEM/ODM</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0b1120" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <style>
@@ -15,6 +18,13 @@
     .product-img-overlay { background: linear-gradient(180deg, rgba(15,23,42,0.05) 0%, rgba(15,23,42,0.92) 100%); }
   </style>
 </head>
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(err => console.error('SW error:', err));
+    });
+  }
+</script>
 <body class="min-h-screen flex flex-col">
 
   <!-- Top Navigation Bar -->

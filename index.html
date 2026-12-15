@@ -127,39 +127,64 @@
     </div>
 
     <!-- Navigation Sub-tabs + LIVE ANY-PRODUCT SEARCH BAR -->
-    <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-800 pb-3">
-      <div class="flex items-center gap-2 overflow-x-auto scrollbar-hide">
-        <button onclick="switchView('trends')" id="tabBtn-trends" class="px-4 py-2 rounded-xl text-xs font-bold bg-cyan-500 text-slate-950 whitespace-nowrap transition cursor-pointer">
-          <i class="fa-solid fa-bolt mr-1.5"></i>Catálogo & Búsquedas
-        </button>
-        <button onclick="switchView('factories')" id="tabBtn-factories" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 whitespace-nowrap transition cursor-pointer">
-          <i class="fa-solid fa-industry mr-1.5"></i>Directorio de Fábricas
-        </button>
-        <button onclick="switchView('rfq')" id="tabBtn-rfq" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 whitespace-nowrap transition cursor-pointer">
-          <i class="fa-solid fa-cart-flatbed mr-1.5"></i>Cotizador RFQ <span id="rfqBadge" class="ml-1 px-1.5 py-0.5 rounded-full bg-amber-500 text-slate-950 text-[10px]">0</span>
-        </button>
-      </div>
-
-      <!-- Search local OR search ANY product in China with Gemini Live -->
-      <div class="flex items-center gap-2 w-full md:w-auto">
-        <div class="relative flex-1 md:w-72">
-          <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-          <input
-            type="text"
-            id="searchInput"
-            oninput="renderCurrentView()"
-            onkeydown="if(event.key==='Enter'){ event.preventDefault(); searchAnyProductLive(); }"
-            placeholder="Filtrar o buscar cualquier producto en China..."
-            class="w-full pl-8 pr-7 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-cyan-500"
-          />
-          <button onclick="clearSearchInput()" id="btnClearSearch" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-xs cursor-pointer">
-            <i class="fa-solid fa-xmark"></i>
+    <div class="space-y-3 border-b border-slate-800 pb-3">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="flex items-center gap-2 overflow-x-auto scrollbar-hide">
+          <button onclick="switchView('trends')" id="tabBtn-trends" class="px-4 py-2 rounded-xl text-xs font-bold bg-cyan-500 text-slate-950 whitespace-nowrap transition cursor-pointer">
+            <i class="fa-solid fa-bolt mr-1.5"></i>Catálogo & Búsquedas
+          </button>
+          <button onclick="switchView('factories')" id="tabBtn-factories" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 whitespace-nowrap transition cursor-pointer">
+            <i class="fa-solid fa-industry mr-1.5"></i>Directorio de Fábricas
+          </button>
+          <button onclick="switchView('portals')" id="tabBtn-portals" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 whitespace-nowrap transition cursor-pointer">
+            <i class="fa-solid fa-globe mr-1.5 text-orange-400"></i>Portales B2B China
+          </button>
+          <button onclick="switchView('rfq')" id="tabBtn-rfq" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 whitespace-nowrap transition cursor-pointer">
+            <i class="fa-solid fa-cart-flatbed mr-1.5"></i>Cotizador RFQ <span id="rfqBadge" class="ml-1 px-1.5 py-0.5 rounded-full bg-amber-500 text-slate-950 text-[10px]">0</span>
           </button>
         </div>
 
-        <button onclick="searchAnyProductLive()" id="btnLiveSearch" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold whitespace-nowrap flex items-center gap-1.5 shadow-lg shadow-emerald-600/20 transition cursor-pointer" title="Buscar cualquier producto (aunque no esté en tendencia) en fábricas chinas con IA">
-          <i class="fa-solid fa-wand-magic-sparkles" id="liveSearchIcon"></i>
-          <span>Buscar en China</span>
+        <!-- Search local OR search ANY product in China -->
+        <div class="flex items-center gap-2 w-full md:w-auto">
+          <div class="relative flex-1 md:w-72">
+            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+            <input
+              type="text"
+              id="searchInput"
+              oninput="renderCurrentView()"
+              onkeydown="if(event.key==='Enter'){ event.preventDefault(); searchAnyProductLive(); }"
+              placeholder="Escribe producto (ej. cargador GaN, ESP32)..."
+              class="w-full pl-8 pr-7 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-cyan-500"
+            />
+            <button onclick="clearSearchInput()" id="btnClearSearch" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-xs cursor-pointer">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+
+          <button onclick="searchAnyProductLive()" id="btnLiveSearch" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold whitespace-nowrap flex items-center gap-1.5 shadow-lg shadow-emerald-600/20 transition cursor-pointer" title="Investigar opciones con IA">
+            <i class="fa-solid fa-wand-magic-sparkles" id="liveSearchIcon"></i>
+            <span>Buscar con IA</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Direct Chinese B2B Factory Portals Quick-Bar -->
+      <div class="flex items-center gap-2 overflow-x-auto scrollbar-hide pt-1">
+        <span class="text-[11px] font-bold text-slate-400 whitespace-nowrap"><i class="fa-solid fa-arrow-up-right-from-square text-cyan-400 mr-1"></i>Abrir directo en fábricas:</span>
+        <button onclick="openDirectB2BPortal('alibaba_mfg')" class="px-2.5 py-1 rounded-lg bg-orange-600/20 hover:bg-orange-600/35 text-orange-300 border border-orange-500/30 text-[11px] font-bold whitespace-nowrap cursor-pointer">
+          Alibaba Fábricas Verificadas
+        </button>
+        <button onclick="openDirectB2BPortal('made_in_china')" class="px-2.5 py-1 rounded-lg bg-rose-600/20 hover:bg-rose-600/35 text-rose-300 border border-rose-500/30 text-[11px] font-bold whitespace-nowrap cursor-pointer">
+          Made-in-China (Auditadas)
+        </button>
+        <button onclick="openDirectB2BPortal('globalsources')" class="px-2.5 py-1 rounded-lg bg-blue-600/20 hover:bg-blue-600/35 text-blue-300 border border-blue-500/30 text-[11px] font-bold whitespace-nowrap cursor-pointer">
+          Global Sources OEM
+        </button>
+        <button onclick="openDirectB2BPortal('1688')" class="px-2.5 py-1 rounded-lg bg-amber-600/20 hover:bg-amber-600/35 text-amber-300 border border-amber-500/30 text-[11px] font-bold whitespace-nowrap cursor-pointer">
+          1688.com (Precio Interno China)
+        </button>
+        <button onclick="openDirectB2BPortal('sunsky')" class="px-2.5 py-1 rounded-lg bg-cyan-600/20 hover:bg-cyan-600/35 text-cyan-300 border border-cyan-500/30 text-[11px] font-bold whitespace-nowrap cursor-pointer">
+          Sunsky Shenzhen (Sin MOQ)
         </button>
       </div>
     </div>
@@ -174,7 +199,20 @@
       <div id="factoriesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
     </section>
 
-    <!-- VIEW 3: RFQ BUILDER -->
+    <!-- VIEW 3: DIRECT B2B PORTALS HUB -->
+    <section id="view-portals" class="hidden space-y-4">
+      <div class="glass-card rounded-2xl p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-3">
+          <div>
+            <h2 class="text-base font-extrabold text-white">Explorador Directo de Portales de Fábricas en China</h2>
+            <p class="text-xs text-slate-400">Escribe arriba el producto que buscas (ej. <span class="text-cyan-400">charger GaN 100W</span>, <span class="text-cyan-400">ESP32</span>, <span class="text-cyan-400">smart lock</span>) y ábrelo filtrado en cualquiera de estas plataformas mayoristas desde tu móvil:</p>
+          </div>
+        </div>
+        <div id="portalsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: RFQ BUILDER -->
     <section id="view-rfq" class="hidden">
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div class="lg:col-span-2 glass-card rounded-2xl p-5 space-y-4">
@@ -247,12 +285,12 @@
         <button onclick="closeApiModal()" class="text-slate-400 hover:text-white cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <p class="text-xs text-slate-300 leading-relaxed">
-        Pega tu clave de <strong>Google AI Studio</strong> (empieza con <code class="text-cyan-400">AIzaSy...</code> o <code class="text-cyan-400">AQ....</code>). Se guardará únicamente en este navegador para investigar tendencias y buscar cualquier producto en fábricas chinas en tiempo real.
+        Pega tu clave de <strong>Google AI Studio</strong> (empieza con <code class="text-cyan-400">AIzaSy...</code>). La app detectará automáticamente qué modelo tiene cuota activa en tu cuenta.
       </p>
       <div class="space-y-3 text-xs">
         <div>
           <label class="block text-slate-400 mb-1">Tu Clave API de Gemini</label>
-          <input id="apiKeyInput" type="password" placeholder="AIzaSy... o AQ...." class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2.5 text-white font-mono focus:outline-none focus:border-cyan-500" />
+          <input id="apiKeyInput" type="password" placeholder="AIzaSy..." class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2.5 text-white font-mono focus:outline-none focus:border-cyan-500" />
         </div>
         <div class="flex items-center justify-between pt-1">
           <button type="button" onclick="removeApiKey()" class="text-rose-400 hover:text-rose-300 font-semibold cursor-pointer">Borrar clave guardada</button>
@@ -322,7 +360,7 @@
             </a>
             <a id="modalLinkAlibaba" href="#" target="_blank" class="py-2.5 px-3 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition">
               <i class="fa-solid fa-store"></i>
-              <span>Buscar en Alibaba</span>
+              <span>Alibaba Fábricas</span>
             </a>
             <button id="modalAddRfqBtn" class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer">
               <i class="fa-solid fa-plus"></i>
@@ -437,7 +475,7 @@
   </div>
 
   <!-- Toast Notification -->
-  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 border border-cyan-500/40 text-white px-4 py-3 rounded-xl shadow-2xl text-xs font-semibold flex items-center gap-2.5">
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 border border-cyan-500/40 text-white px-4 py-3 rounded-xl shadow-2xl text-xs font-semibold flex items-center gap-2.5 max-w-sm">
     <i class="fa-solid fa-circle-check text-cyan-400 text-sm"></i>
     <span id="toastMsg">Actualizado</span>
   </div>
@@ -495,6 +533,90 @@
       gadgets: ['#06b6d4', '#083344']
     };
 
+    const B2B_PORTALS = [
+      {
+        id: 'alibaba_mfg',
+        name: 'Alibaba — Fábricas Verificadas',
+        badge: 'OEM / ODM Directo',
+        color: 'orange',
+        icon: 'fa-industry',
+        desc: 'Filtra únicamente fabricantes auditados (Verified Manufacturers) con capacidad OEM/ODM y Trade Assurance.',
+        buildUrl: (q) => `https://www.alibaba.com/trade/search?fsb=y&IndexArea=product_en&AssessmentCompany=ASS&SearchText=${encodeURIComponent(q)}`
+      },
+      {
+        id: 'made_in_china',
+        name: 'Made-in-China.com',
+        badge: 'Fábricas Auditadas SGS',
+        color: 'rose',
+        icon: 'fa-building-circle-check',
+        desc: 'Especializado en maquinaria, electrónica industrial, automatización, energía y hardware certificado.',
+        buildUrl: (q) => `https://www.made-in-china.com/productdirectory.do?word=${encodeURIComponent(q)}&subaction=hunt&style=b&mode=and&code=0`
+      },
+      {
+        id: 'globalsources',
+        name: 'Global Sources',
+        badge: 'Exportadores Nivel 1',
+        color: 'blue',
+        icon: 'fa-globe',
+        desc: 'Directorio de fabricantes exportadores de Shenzhen y Hong Kong con ferias oficiales y alta calidad.',
+        buildUrl: (q) => `https://www.globalsources.com/searchList/products?keyWord=${encodeURIComponent(q)}`
+      },
+      {
+        id: '1688',
+        name: '1688.com (Mercado Interno China)',
+        badge: 'Precio Real Fábrica',
+        color: 'amber',
+        icon: 'fa-yen-sign',
+        desc: 'El portal mayorista interno del grupo Alibaba. Muestra los precios reales de fábrica en yuanes (RMB) antes de intermediarios.',
+        buildUrl: (q) => `https://s.1688.com/selloffer/offer_search.htm?keywords=${encodeURIComponent(q)}`
+      },
+      {
+        id: 'sunsky',
+        name: 'Sunsky Online (Shenzhen)',
+        badge: 'Pedidos Mixtos / Sin MOQ',
+        color: 'cyan',
+        icon: 'fa-microchip',
+        desc: 'Mayorista directo en Huaqiangbei (Shenzhen) para celulares, cargadores, repuestos y gadgets desde 1 a 10 unidades.',
+        buildUrl: (q) => `https://www.sunsky-online.com/product/default!search.do?keyword=${encodeURIComponent(q)}`
+      },
+      {
+        id: 'hktdc',
+        name: 'HKTDC Sourcing (Hong Kong)',
+        badge: 'Feria Electrónica HK',
+        color: 'emerald',
+        icon: 'fa-award',
+        desc: 'Proveedores verificados por el Consejo de Desarrollo Comercial de Hong Kong y el área de Guangdong.',
+        buildUrl: (q) => `https://sourcing.hktdc.com/en/Product-Search/${encodeURIComponent(q)}/1`
+      }
+    ];
+
+    function openDirectB2BPortal(portalId) {
+      const portal = B2B_PORTALS.find(p => p.id === portalId) || B2B_PORTALS[0];
+      const rawQuery = document.getElementById('searchInput').value.trim() || 'GaN charger 100W';
+      window.open(portal.buildUrl(rawQuery), '_blank');
+    }
+
+    function renderPortals() {
+      const grid = document.getElementById('portalsGrid');
+      const rawQuery = document.getElementById('searchInput').value.trim() || 'GaN charger 100W';
+      grid.innerHTML = B2B_PORTALS.map(p => `
+        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between space-y-3 hover:border-cyan-500/40 transition">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2.5 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 text-[10px] font-bold">${p.badge}</span>
+              <i class="fa-solid ${p.icon} text-slate-400"></i>
+            </div>
+            <h3 class="text-sm font-extrabold text-white">${p.name}</h3>
+            <p class="text-xs text-slate-400 leading-relaxed">${p.desc}</p>
+          </div>
+          <a href="${p.buildUrl(rawQuery)}" target="_blank" class="w-full py-2.5 px-3 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition">
+            <span>Buscar "${rawQuery}" aquí</span>
+            <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+          </a>
+        </div>
+      `).join('');
+    }
+
     function makeTechBanner(title, subtitle, c1, c2) {
       const safeTitle = (title || 'Tech Hardware').replace(/[<>&'"]/g, '');
       const safeSub = (subtitle || 'OEM / ODM').replace(/[<>&'"]/g, '');
@@ -518,7 +640,6 @@
       return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
     }
 
-    // Real-time product image resolver with automatic fallback chain
     function getLiveProductImgUrl(p) {
       if (p.customImg && p.customImg.startsWith('http')) return p.customImg;
       const q = (p.searchQuery || p.name || 'electronics product').trim();
@@ -740,6 +861,7 @@
       activeVertical: 'all',
       activeView: 'trends',
       apiKey: localStorage.getItem('tir_gemini_apikey') || '',
+      cachedModel: localStorage.getItem('tir_gemini_model') || '',
       products: JSON.parse(localStorage.getItem('tir_products_v5')) || DEFAULT_PRODUCTS,
       factories: JSON.parse(localStorage.getItem('tir_factories_v5')) || DEFAULT_FACTORIES,
       rfq: JSON.parse(localStorage.getItem('tir_rfq_v5')) || [],
@@ -758,8 +880,8 @@
     function updateApiBadge() {
       const badge = document.getElementById('apiStatusBadge');
       const btn = document.getElementById('btnApiConfig');
-      if (state.apiKey && (state.apiKey.startsWith('AIza') || state.apiKey.startsWith('AQ.') || state.apiKey.length > 20)) {
-        badge.textContent = 'Gemini Live Conectado';
+      if (state.apiKey && state.apiKey.length > 15) {
+        badge.textContent = state.cachedModel ? `IA Lista (${state.cachedModel})` : 'Gemini Conectado';
         badge.className = 'text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
         btn.className = 'flex items-center gap-1.5 px-3 py-2 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/40 text-xs font-bold transition cursor-pointer';
       } else {
@@ -785,15 +907,19 @@
         return;
       }
       state.apiKey = val;
+      state.cachedModel = '';
       localStorage.setItem('tir_gemini_apikey', val);
+      localStorage.removeItem('tir_gemini_model');
       updateApiBadge();
       closeApiModal();
-      showToast('API Key guardada. ¡Ya puedes buscar en vivo!');
+      showToast('API Key guardada. ¡Listo para buscar!');
     }
 
     function removeApiKey() {
       state.apiKey = '';
+      state.cachedModel = '';
       localStorage.removeItem('tir_gemini_apikey');
+      localStorage.removeItem('tir_gemini_model');
       document.getElementById('apiKeyInput').value = '';
       updateApiBadge();
       closeApiModal();
@@ -804,7 +930,7 @@
       const t = document.getElementById('toast');
       document.getElementById('toastMsg').textContent = msg;
       t.classList.remove('hidden');
-      setTimeout(() => t.classList.add('hidden'), 3800);
+      setTimeout(() => t.classList.add('hidden'), 4200);
     }
 
     function renderVerticalTabs() {
@@ -832,7 +958,7 @@
 
     function switchView(view) {
       state.activeView = view;
-      ['trends', 'factories', 'rfq'].forEach(v => {
+      ['trends', 'factories', 'portals', 'rfq'].forEach(v => {
         document.getElementById(`view-${v}`).classList.toggle('hidden', v !== view);
         const btn = document.getElementById(`tabBtn-${v}`);
         if (v === view) {
@@ -863,6 +989,7 @@
 
       if (state.activeView === 'trends') renderProducts(q);
       if (state.activeView === 'factories') renderFactories(q);
+      if (state.activeView === 'portals') renderPortals();
       if (state.activeView === 'rfq') renderRfq();
       updateKpis();
     }
@@ -883,20 +1010,30 @@
       if (!filtered.length) {
         const rawTerm = document.getElementById('searchInput').value.trim();
         grid.innerHTML = `
-          <div class="col-span-full glass-card rounded-2xl p-8 text-center space-y-3">
+          <div class="col-span-full glass-card rounded-2xl p-8 text-center space-y-4">
             <p class="text-slate-300 text-sm font-semibold">No tienes "${rawTerm}" guardado aún en tu catálogo local.</p>
-            <p class="text-xs text-slate-400">Pulsa el botón para investigar fábricas chinas, precios FOB y fotos reales de este producto ahora mismo:</p>
-            <button onclick="searchAnyProductLive()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-lg transition cursor-pointer">
-              <i class="fa-solid fa-wand-magic-sparkles"></i>
-              <span>Buscar "${rawTerm}" en Fábricas de China (IA)</span>
-            </button>
+            <p class="text-xs text-slate-400">Puedes buscarlo con IA o abrirlo directamente en los portales de fábricas de China:</p>
+            <div class="flex flex-wrap items-center justify-center gap-2">
+              <button onclick="searchAnyProductLive()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-lg transition cursor-pointer">
+                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                <span>Generar Ficha con IA</span>
+              </button>
+              <button onclick="openDirectB2BPortal('alibaba_mfg')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-xs font-bold shadow-lg transition cursor-pointer">
+                <i class="fa-solid fa-industry"></i>
+                <span>Ver "${rawTerm}" en Alibaba Fábricas</span>
+              </button>
+              <button onclick="openDirectB2BPortal('made_in_china')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold shadow-lg transition cursor-pointer">
+                <i class="fa-solid fa-building-circle-check"></i>
+                <span>Ver en Made-in-China</span>
+              </button>
+            </div>
           </div>
         `;
         return;
       }
 
       grid.innerHTML = filtered.map(p => {
-        const alibabaUrl = `https://www.alibaba.com/trade/search?SearchText=${encodeURIComponent(p.searchQuery || p.name)}`;
+        const alibabaUrl = `https://www.alibaba.com/trade/search?fsb=y&IndexArea=product_en&AssessmentCompany=ASS&SearchText=${encodeURIComponent(p.searchQuery || p.name)}`;
         const liveImg = getLiveProductImgUrl(p);
         const fallbackImg = getFallbackBannerUrl(p);
         return `
@@ -1038,7 +1175,7 @@
       document.getElementById('modalProdDesc').textContent = p.desc;
       document.getElementById('modalProdFactoryName').textContent = p.factoryName;
       document.getElementById('modalLinkFactory').href = p.factoryUrl;
-      document.getElementById('modalLinkAlibaba').href = `https://www.alibaba.com/trade/search?SearchText=${encodeURIComponent(p.searchQuery || p.name)}`;
+      document.getElementById('modalLinkAlibaba').href = `https://www.alibaba.com/trade/search?fsb=y&IndexArea=product_en&AssessmentCompany=ASS&SearchText=${encodeURIComponent(p.searchQuery || p.name)}`;
       document.getElementById('modalLinkRealPhotos').href = `https://www.google.com/search?tbm=isch&q=${encodeURIComponent(p.searchQuery || p.name)}`;
 
       const specsUl = document.getElementById('modalProdSpecsList');
@@ -1152,26 +1289,107 @@
       document.getElementById('lastUpdatedText').textContent = `Última sincronización: ${state.lastSync}`;
     }
 
-    // Core Gemini 4 Hydrogen Request (Active Free Quota Model)
-    async function callGeminiSourcing(promptText) {
-      const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-4-hydrogen:generateContent?key=${encodeURIComponent(state.apiKey)}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: promptText }] }]
-        })
-      });
+    // Fetch with strict timeout so spinner NEVER freezes
+    async function fetchWithTimeout(url, options = {}, timeoutMs = 25000) {
+      const controller = new AbortController();
+      const id = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const res = await fetch(url, { ...options, signal: controller.signal });
+        clearTimeout(id);
+        return res;
+      } catch (err) {
+        clearTimeout(id);
+        if (err.name === 'AbortError') {
+          throw new Error('Tiempo de espera agotado (25s). Intenta de nuevo o usa los botones directos de Alibaba / Made-in-China.');
+        }
+        throw err;
+      }
+    }
 
-      if (!response.ok) {
-        const errData = await response.json().catch(() => ({}));
-        throw new Error(errData?.error?.message || `Error HTTP ${response.status}`);
+    // Auto-discover available text model for the user's API key
+    async function getAvailableModelsList() {
+      const candidates = [];
+      if (state.cachedModel) candidates.push(state.cachedModel);
+
+      try {
+        const res = await fetchWithTimeout(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(state.apiKey)}`, {}, 10000);
+        if (res.ok) {
+          const data = await res.json();
+          const valid = (data.models || [])
+            .filter(m =>
+              Array.isArray(m.supportedGenerationMethods) &&
+              m.supportedGenerationMethods.includes('generateContent') &&
+              !m.name.includes('tts') &&
+              !m.name.includes('image') &&
+              !m.name.includes('embedding') &&
+              !m.name.includes('live')
+            )
+            .map(m => m.name.replace('models/', ''));
+
+          // Prioritize fast text models first
+          valid.sort((a, b) => {
+            const score = (s) => (s.includes('flash') ? 3 : 0) + (s.includes('hydrogen') ? 2 : 0) + (s.includes('lite') ? 1 : 0);
+            return score(b) - score(a);
+          });
+
+          valid.forEach(m => { if (!candidates.includes(m)) candidates.push(m); });
+        }
+      } catch (e) {
+        console.warn('No se pudo listar modelos, usando respaldos:', e);
       }
 
-      const data = await response.json();
-      const rawText = data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
-      const jsonMatch = rawText.match(/\{[\s\S]*\}/);
-      if (!jsonMatch) throw new Error('La respuesta no trajo formato JSON válido.');
-      return JSON.parse(jsonMatch[0]);
+      ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash'].forEach(m => {
+        if (!candidates.includes(m)) candidates.push(m);
+      });
+
+      return candidates.slice(0, 4);
+    }
+
+    // Core Gemini Sourcing Request with Automatic Model Fallback
+    async function callGeminiSourcing(promptText) {
+      const modelsToTry = await getAvailableModelsList();
+      let lastError = null;
+
+      for (const modelName of modelsToTry) {
+        try {
+          const response = await fetchWithTimeout(
+            `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(state.apiKey)}`,
+            {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                contents: [{ parts: [{ text: promptText }] }],
+                generationConfig: { responseMimeType: 'application/json' }
+              })
+            },
+            25000
+          );
+
+          if (!response.ok) {
+            const errData = await response.json().catch(() => ({}));
+            const msg = errData?.error?.message || `HTTP ${response.status}`;
+            lastError = new Error(`[${modelName}] ${msg}`);
+            continue;
+          }
+
+          const data = await response.json();
+          const rawText = data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
+          const jsonMatch = rawText.match(/\{[\s\S]*\}/);
+          if (!jsonMatch) {
+            lastError = new Error('La respuesta no trajo JSON válido.');
+            continue;
+          }
+
+          state.cachedModel = modelName;
+          localStorage.setItem('tir_gemini_model', modelName);
+          updateApiBadge();
+          return JSON.parse(jsonMatch[0]);
+        } catch (err) {
+          lastError = err;
+        }
+      }
+
+      throw lastError || new Error('Ningún modelo respondió. Usa los botones directos de Alibaba / Made-in-China.');
     }
 
     // 1. SEARCH ANY PRODUCT IN CHINA (EVEN IF NOT TRENDING)
@@ -1184,7 +1402,7 @@
       }
       if (!state.apiKey) {
         openApiModal();
-        showToast('Configura primero tu API Key de Google AI Studio');
+        showToast('Configura tu API Key o usa los botones directos de Alibaba arriba');
         return;
       }
 
@@ -1194,16 +1412,16 @@
       icon.className = 'fa-solid fa-spinner fa-spin';
       switchView('trends');
 
-      const prompt = `Actúa como un ingeniero y especialista en compras internacionales (sourcing) en China (Shenzhen, Guangzhou, Ningbo, Dongguan, Yiwu) para JG Ingeniería en Ecuador.
-El usuario quiere importar o cotizar este producto específico (NO necesita estar en tendencia): "${query}".
-Identifica fabricantes chinos reales (OEM/ODM), modelos comerciales actuales, precios FOB aproximados en USD, MOQ habituales y especificaciones técnicas.
+      const prompt = `Actúa como ingeniero de compras (sourcing) en China (Shenzhen, Guangzhou, Ningbo, Dongguan) para JG Ingeniería en Ecuador.
+El usuario busca cotizar este producto: "${query}".
+Identifica fabricantes chinos reales (OEM/ODM), modelos comerciales actuales, precios FOB estimados en USD, MOQ habituales y especificaciones técnicas.
 
-Devuelve ÚNICAMENTE un objeto JSON válido (sin markdown, sin \`\`\`json) con esta estructura exacta:
+Devuelve ÚNICAMENTE un objeto JSON válido con esta estructura exacta:
 {
   "logisticsAlert": "Consejo específico de aduana/homologación/envío a Ecuador para '${query}'",
   "products": [
     {
-      "name": "Nombre técnico/comercial claro en español (incluye modelo o capacidad)",
+      "name": "Nombre técnico/comercial claro en español",
       "vertical": "mobile | smarthome | electronics | gaming | gadgets",
       "fob": 18.50,
       "moq": 10,
@@ -1248,7 +1466,7 @@ Genera 4 opciones reales de proveedores/modelos distintos para "${query}" y 2 f�
               isCustomSearch: true,
               searchTag: query,
               factoryName: p.factoryName || 'China OEM Factory',
-              factoryUrl: p.factoryUrl || `https://www.alibaba.com/trade/search?SearchText=${encodeURIComponent(p.searchQuery || query)}`,
+              factoryUrl: p.factoryUrl || `https://www.alibaba.com/trade/search?fsb=y&IndexArea=product_en&AssessmentCompany=ASS&SearchText=${encodeURIComponent(p.searchQuery || query)}`,
               searchQuery: p.searchQuery || query,
               desc: p.desc || `Opción encontrada en fábricas de China para ${query}.`,
               specs: Array.isArray(p.specs) && p.specs.length ? p.specs : ['Estándar 110V-240V / 60Hz', 'Certificación CE / RoHS']
@@ -1280,10 +1498,10 @@ Genera 4 opciones reales de proveedores/modelos distintos para "${query}" y 2 f�
         renderVerticalTabs();
         saveState();
         renderCurrentView();
-        showToast(`¡Listo! Se encontraron ${addedCount} opciones en China para "${query}".`);
+        showToast(`¡Listo! Se encontraron ${addedCount} opciones para "${query}".`);
       } catch (err) {
         console.error(err);
-        showToast(`Error en búsqueda: ${err.message}`);
+        showToast(`Error: ${err.message}`);
       } finally {
         btn.disabled = false;
         icon.className = 'fa-solid fa-wand-magic-sparkles';
@@ -1310,11 +1528,11 @@ Genera 4 opciones reales de proveedores/modelos distintos para "${query}" y 2 f�
       const existingNames = state.products.slice(0, 12).map(p => p.name).join(', ');
       const todayStr = new Date().toLocaleDateString('es-EC', { year: 'numeric', month: 'long', day: 'numeric' });
 
-      const prompt = `Hoy es ${todayStr}. Actúa como un analista experto en abastecimiento directo (sourcing) en Shenzhen, Guangzhou y Dongguan, China, para un importador de tecnología en Ecuador.
+      const prompt = `Hoy es ${todayStr}. Actúa como analista de abastecimiento directo (sourcing) en Shenzhen, Guangzhou y Dongguan, China, para un importador en Ecuador.
 Propón novedades recientes y productos tecnológicos ingeniosos de alta rotación en el área de: ${verticalScope}.
 NO repitas estos productos ya cargados: [${existingNames}].
 
-Devuelve ÚNICAMENTE un objeto JSON válido (sin markdown, sin bloques \`\`\`json, solo el JSON puro) con esta estructura exacta:
+Devuelve ÚNICAMENTE un objeto JSON válido con esta estructura exacta:
 {
   "logisticsAlert": "Consejo breve actualizado de aduana/flete/certificaciones para Ecuador sobre estos productos",
   "products": [
@@ -1364,7 +1582,7 @@ Genera 4 productos nuevos en tendencia y 2 fábricas verificadas reales.`;
               margin: p.margin || '130%',
               isLive: true,
               factoryName: p.factoryName || 'Shenzhen OEM Factory',
-              factoryUrl: p.factoryUrl || `https://www.alibaba.com/trade/search?SearchText=${encodeURIComponent(p.searchQuery || p.name)}`,
+              factoryUrl: p.factoryUrl || `https://www.alibaba.com/trade/search?fsb=y&IndexArea=product_en&AssessmentCompany=ASS&SearchText=${encodeURIComponent(p.searchQuery || p.name)}`,
               searchQuery: p.searchQuery || p.name,
               desc: p.desc || 'Producto tecnológico en tendencia detectado por el radar diario.',
               specs: Array.isArray(p.specs) && p.specs.length ? p.specs : ['Certificación CE / FCC / RoHS', 'Estándar 110-240V']
@@ -1418,7 +1636,7 @@ Genera 4 productos nuevos en tendencia y 2 fábricas verificadas reales.`;
       const fob = parseFloat(document.getElementById('npFob').value) || 10;
       const moq = parseInt(document.getElementById('npMoq').value) || 10;
       const factoryName = document.getElementById('npFactory').value.trim();
-      const factoryUrl = document.getElementById('npUrl').value.trim() || `https://www.alibaba.com/trade/search?SearchText=${encodeURIComponent(name)}`;
+      const factoryUrl = document.getElementById('npUrl').value.trim() || `https://www.alibaba.com/trade/search?fsb=y&IndexArea=product_en&AssessmentCompany=ASS&SearchText=${encodeURIComponent(name)}`;
       const customImg = document.getElementById('npImg').value.trim();
       const specsRaw = document.getElementById('npSpecs').value.trim();
 
